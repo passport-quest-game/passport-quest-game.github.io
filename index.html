@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Passport Quest</title>
+<style>
+:root{--n:#14284b;--y:#ffc83d;--p:#fffaf0;--g:#1f8a5b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--n);color:#14284b}
+main{max-width:480px;margin:auto;padding:14px}h1{color:var(--y);font-size:22px;margin:4px 0 12px}
+.card{background:var(--p);border-radius:14px;padding:14px;margin-bottom:12px}h2{font-size:17px;margin:0 0 8px}
+button,input{font:inherit;border-radius:10px;border:2px solid var(--n);padding:11px;background:#fff;color:var(--n)}
+button{cursor:pointer;font-weight:600}.go{background:var(--y);width:100%}
+input{width:100%;margin:4px 0}.row{display:flex;gap:8px}.row>*{flex:1}.on{background:var(--n);color:#fff}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}dt{opacity:.65}dd{margin:0;font-weight:700}
+.stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.st{aspect-ratio:1;border:2px dashed #98a;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;padding:6px;font-weight:700}
+.st.done{border:3px solid var(--g);color:var(--g);transform:rotate(-8deg)}
+canvas{width:100%;height:120px;border:2px dashed var(--n);border-radius:10px;background:#fff;touch-action:none}
+.err{color:#b00020;font-size:14px;min-height:18px}small{opacity:.7}
+</style></head><body><main><h1>PASSPORT QUEST</h1><div id="app"></div></main>
+<script>
+const C=[
+["South Korea","South Korean",["Korean","English"],"Seoul","Gyeongbokgung Palace",127,37.5,"Ji-woo","walk around the palace","soul","KO-re-an"],
+["Poland","Polish",["Polish","English"],"Warsaw","the Royal Castle",21,52.2,"Zofia","visit the castle"],
+["Chile","Chilean",["Spanish","English"],"Santiago","Plaza de Armas Square",-70.7,-33.4,"Mateo","take photos in the square"],
+["Peru","Peruvian",["Spanish","English"],"Lima","the Plaza Mayor",-77,-12,"Lucía","see the old buildings"],
+["Thailand","Thai",["Thai","English"],"Bangkok","the Grand Palace",100.5,13.8,"Niran","see the Grand Palace"],
+["Norway","Norwegian",["Norwegian","English"],"Oslo","the Oslo fjord",10.7,59.9,"Ingrid","take a boat trip"],
+["Hungary","Hungarian",["Hungarian","English"],"Budapest","Buda Castle",19,47.5,"Bence","visit the castle"],
+["Bulgaria","Bulgarian",["Bulgarian","English"],"Sofia","Alexander Nevsky Cathedral",23.3,42.7,"Elena","see the cathedral"],
+["Azerbaijan","Azerbaijani",["Azerbaijani","Russian"],"Baku","the Maiden Tower",49.9,40.4,"Aysel","climb the tower"],
+["Uzbekistan","Uzbek",["Uzbek","Russian"],"Tashkent","the Amir Timur Museum",69.2,41.3,"Dilnoza","visit the museum"],
+["Turkmenistan","Turkmen",["Turkmen","Russian"],"Ashgabat","the Independence Monument",58.4,37.9,"Merdan","see the monument"],
+["Northern Cyprus","Turkish Cypriot",["Turkish","English"],"Lefkoşa","Büyük Han",33.4,35.2,"Deniz","drink coffee at Büyük Han"],
+["Kazakhstan","Kazakh",["Kazakh","Russian"],"Astana","the Baiterek Tower",71.4,51.1,"Alikhan","go up the tower"],
+["Kyrgyzstan","Kyrgyz",["Kyrgyz","Russian"],"Bishkek","Ala-Too Square",74.6,42.9,"Aibek","walk in the square"]
+].map(a=>({country:a[0],nat:a[1],langs:a[2],capital:a[3],place:a[4],lon:a[5],lat:a[6],name:a[7],act:a[8]}));
+
+const KEY="pq1";let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||{seat:0,level:"",stamps:[],self:{},peer:""};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const me=()=>C[(S.seat-1)%C.length];
+function start(){app.innerHTML=`<div class="card"><h2>Check-in</h2>Seat number (1-40)<input id="seat" inputmode="numeric">
+<p>Choose your class:</p><div class="row"><button data-l="eco">Economy<br><small>easy</small></button><button data-l="bus">Business<br><small>challenge</small></button></div>
+<div class="err" id="e"></div><button class="go" id="ok">Get my passport</button></div>`;
+let l="";app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{l=b.dataset.l;app.querySelectorAll("[data-l]").forEach(x=>x.classList.toggle("on",x===b))});
+$("#ok").onclick=()=>{const n=Number($("#seat").value);if(!Number.isInteger(n)||n<1||n>40)return $("#e").textContent="Write a seat number from 1 to 40.";if(!l)return $("#e").textContent="Choose Economy or Business.";S.seat=n;S.level=l;save();home()}}
+function home(){const m=me(),bus=S.level==="bus",n=S.stamps.length;
+app.innerHTML=`<div class="card"><h2>You are ${m.name}</h2><dl><dt>Country</dt><dd>${m.country}</dd><dt>Nationality</dt><dd>${m.nat}</dd><dt>Languages</dt><dd>${m.langs.join(", ")}</dd>
+<dt>Capital</dt><dd>${m.capital}</dd>${bus?`<dt>Place</dt><dd>${m.place}</dd><dt>Tourists can</dt><dd>${m.act}</dd>`:""}</dl>
+<p><small>Do not show your screen. Speak!</small></p></div>
+<div class="card"><h2>Mission: collect 6 stamps (${n}/6)</h2><div class="stamps">${[0,1,2,3,4,5].map(i=>{const s=S.stamps[i];return s?`<div class="st done">${esc(s.country)}<br>✓</div>`:`<div class="st">${i+1}</div>`}).join("")}</div>
+<p>${n<6?'<button class="go" id="add">Meet a new friend</button>':"<b>Mission complete! You are ready to fly.</b>"}</p></div>
+${n?`<div class="card"><h2>Arrivals: introduce a friend</h2>${S.stamps.map((s,i)=>`<button data-i="${i}">${esc(s.name)}</button> `).join("")}<p id="intro"></p></div>
+<div class="card"><h2>Self check</h2>${["I asked questions in English.","I talked about my country.","I listened with respect."].map((q,i)=>`<p>${q}</p><div class="row">${["Yes","A little","Not yet"].map(v=>`<button data-q="${i}" data-v="${v}" class="${S.self[i]===v?"on":""}">${v}</button>`).join("")}</div>`).join("")}
+<p>My friend was a good partner because…</p><input id="peer" value="${esc(S.peer)}" maxlength="80"></div>`:""}
+<p><button id="reset">New game</button></p>`;
+if($("#add"))$("#add").onclick=meet;
+app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const s=S.stamps[b.dataset.i];$("#intro").innerHTML=`Say: “This is <b>${esc(s.name)}</b>. … is from <b>___</b>. … can speak <b>___</b>.”<br><small>Your notes: ${esc(s.country)}, ${esc(s.lang)}, ${esc(s.note)}</small>`});
+app.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{S.self[b.dataset.q]=b.dataset.v;save();const y=scrollY;home();scrollTo(0,y)});
+if($("#peer"))$("#peer").oninput=e=>{S.peer=e.target.value;save()};
+$("#reset").onclick=e=>{if(e.target.dataset.sure){S={seat:0,level:"",stamps:[],self:{},peer:""};save();start()}else{e.target.dataset.sure=1;e.target.textContent="Tap again to delete everything"}}}
+function meet(){const bus=S.level==="bus";
+app.innerHTML=`<div class="card"><h2>Friend ${S.stamps.length+1}</h2><small>Ask. Write ONE word for each answer.</small>
+<input id="name" placeholder="Name?" maxlength="20"><input id="country" placeholder="Where…from?" maxlength="20"><input id="lang" placeholder="Languages?" maxlength="20"><input id="note" placeholder="${bus?"Tourists can…?":"Capital?"}" maxlength="24">
+<p><b>Give your phone to your friend.</b> Friend: sign here.</p><canvas id="sig" width="600" height="160"></canvas><button id="clr">Clear</button>
+<div class="err" id="e"></div><button class="go" id="stamp">STAMP</button><p><button id="back">Back</button></p></div>`;
+const c=$("#sig"),x=c.getContext("2d");x.lineWidth=4;x.lineCap="round";x.strokeStyle="#14284b";let down=false,len=0,p;
+const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*160/r.height]};
+c.onpointerdown=e=>{down=true;p=at(e);c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>down=false;
+c.onpointermove=e=>{if(!down)return;const q=at(e);x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke();len+=Math.hypot(q[0]-p[0],q[1]-p[1]);p=q};
+$("#clr").onclick=()=>{x.clearRect(0,0,600,160);len=0};$("#back").onclick=home;
+$("#stamp").onclick=()=>{const v=k=>$("#"+k).value.trim();if(!v("name")||!v("country")||!v("lang")||!v("note"))return $("#e").textContent="Fill in all four answers.";
+if(S.stamps.some(s=>s.name.toLowerCase()===v("name").toLowerCase()&&s.country.toLowerCase()===v("country").toLowerCase()))return $("#e").textContent="You already have this friend's stamp.";
+if(len<80)return $("#e").textContent="Your friend must sign.";S.stamps.push({name:v("name"),country:v("country"),lang:v("lang"),note:v("note")});save();home();scrollTo(0,0)}}
+S.seat?home():start();
+</script></body></html>
