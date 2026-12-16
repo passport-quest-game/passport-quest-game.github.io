@@ -1,75 +1,100 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Passport Quest</title>
 <style>
-:root{--n:#14284b;--y:#ffc83d;--p:#fffaf0;--g:#1f8a5b}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--n);color:#14284b}
-main{max-width:480px;margin:auto;padding:14px}h1{color:var(--y);font-size:22px;margin:4px 0 12px}
-.card{background:var(--p);border-radius:14px;padding:14px;margin-bottom:12px}h2{font-size:17px;margin:0 0 8px}
-button,input{font:inherit;border-radius:10px;border:2px solid var(--n);padding:11px;background:#fff;color:var(--n)}
-button{cursor:pointer;font-weight:600}.go{background:var(--y);width:100%}
-input{width:100%;margin:4px 0}.row{display:flex;gap:8px}.row>*{flex:1}.on{background:var(--n);color:#fff}
-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}dt{opacity:.65}dd{margin:0;font-weight:700}
-.stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.st{aspect-ratio:1;border:2px dashed #98a;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;padding:6px;font-weight:700}
-.st.done{border:3px solid var(--g);color:var(--g);transform:rotate(-8deg)}
-canvas{width:100%;height:120px;border:2px dashed var(--n);border-radius:10px;background:#fff;touch-action:none}
-.err{color:#b00020;font-size:14px;min-height:18px}small{opacity:.7}
-</style></head><body><main><h1>PASSPORT QUEST</h1><div id="app"></div></main>
+:root{--ink:#1d2a44;--paper:#f6efdf;--line:#c9bb95;--red:#b3372f;--green:#1f7a52;--yellow:#f4bd35}
+*{box-sizing:border-box}body{margin:0;background:#1d2a44;color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:14px}.mono,h1,h2,.lbl,.big{font-family:ui-monospace,Menlo,Consolas,monospace}
+h1{color:var(--yellow);font-size:17px;letter-spacing:2px;margin:4px 0 12px;display:flex;justify-content:space-between}
+.tk{background:var(--paper);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.bar{background:var(--yellow);padding:8px 14px;display:flex;justify-content:space-between;font:700 12px ui-monospace,monospace;letter-spacing:1px}
+.in{padding:14px}.route{display:flex;justify-content:space-between;align-items:center}.big{font-size:40px;font-weight:700;line-height:1}
+.fly{flex:1;border-top:2px dashed var(--ink);margin:0 10px;position:relative;text-align:center}.fly span{position:relative;top:-15px;background:var(--paper);padding:0 6px;font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.lbl{font-size:10px;opacity:.65;letter-spacing:1px}.val{font-weight:700}
+.tear{border-top:2px dashed var(--line);margin:0 -14px;position:relative}.code{height:34px;margin-top:12px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 8px,transparent 8px 9px)}
+h2{font-size:17px;margin:0 0 6px}p{margin:8px 0}
+button,input,select{font:inherit;border-radius:8px;border:2px solid var(--ink);padding:11px;background:#fffdf6;color:var(--ink)}
+button{font-weight:700;cursor:pointer;width:100%;margin-top:8px}.go{background:var(--yellow)}.ok{background:var(--green);color:#fff;border-color:var(--green)}
+input,select{width:100%;margin:4px 0 8px}.row{display:flex;gap:8px}.row button.on{background:var(--ink);color:#fff}
+.say{background:#fffdf6;border-left:4px solid var(--red);padding:8px 10px;margin:10px 0 2px;font-weight:600}
+.hand{background:var(--red);color:#fff;border-radius:8px;padding:10px;text-align:center;font-weight:700;margin-bottom:10px}
+.stamps{display:grid;grid-template-columns:1fr 1fr;gap:10px}.st{height:96px;border:2px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;font:700 12px ui-monospace,monospace}
+.st.done{border:4px double var(--c);color:var(--c);transform:rotate(var(--r))}
+summary{cursor:pointer}.route .big{font-size:34px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tile{width:100%;margin:0;text-align:left;font-weight:400;border:2px dashed var(--line);border-radius:10px;padding:10px 10px 30px;background:#fffdf6;position:relative;min-height:104px;display:flex;flex-direction:column;gap:4px}
+.tile b{font-size:17px;line-height:1.2}.tile i{font-style:normal;font-size:13px;color:var(--red);font-weight:700}
+.tile.on{border:3px double var(--green)}.tile.on:after{content:"✓ HEARD";position:absolute;right:4px;bottom:4px;transform:rotate(-8deg);border:2px solid var(--green);color:var(--green);border-radius:6px;padding:0 5px;font:700 11px ui-monospace,monospace}
+.note{font-size:13px;margin:10px 0 0;text-align:center}.err{color:var(--red);min-height:20px;font-size:14px;font-weight:700}
+</style></head><body><main><h1><span>PASSPORT QUEST</span><span>✈ IST</span></h1><div id="app"></div></main>
 <script>
 const C=[
-["South Korea","South Korean",["Korean","English"],"Seoul","Gyeongbokgung Palace",127,37.5,"Ji-woo","walk around the palace","soul","KO-re-an"],
-["Poland","Polish",["Polish","English"],"Warsaw","the Royal Castle",21,52.2,"Zofia","visit the castle"],
-["Chile","Chilean",["Spanish","English"],"Santiago","Plaza de Armas Square",-70.7,-33.4,"Mateo","take photos in the square"],
-["Peru","Peruvian",["Spanish","English"],"Lima","the Plaza Mayor",-77,-12,"Lucía","see the old buildings"],
-["Thailand","Thai",["Thai","English"],"Bangkok","the Grand Palace",100.5,13.8,"Niran","see the Grand Palace"],
-["Norway","Norwegian",["Norwegian","English"],"Oslo","the Oslo fjord",10.7,59.9,"Ingrid","take a boat trip"],
-["Hungary","Hungarian",["Hungarian","English"],"Budapest","Buda Castle",19,47.5,"Bence","visit the castle"],
-["Bulgaria","Bulgarian",["Bulgarian","English"],"Sofia","Alexander Nevsky Cathedral",23.3,42.7,"Elena","see the cathedral"],
-["Azerbaijan","Azerbaijani",["Azerbaijani","Russian"],"Baku","the Maiden Tower",49.9,40.4,"Aysel","climb the tower"],
-["Uzbekistan","Uzbek",["Uzbek","Russian"],"Tashkent","the Amir Timur Museum",69.2,41.3,"Dilnoza","visit the museum"],
-["Turkmenistan","Turkmen",["Turkmen","Russian"],"Ashgabat","the Independence Monument",58.4,37.9,"Merdan","see the monument"],
-["Northern Cyprus","Turkish Cypriot",["Turkish","English"],"Lefkoşa","Büyük Han",33.4,35.2,"Deniz","drink coffee at Büyük Han"],
-["Kazakhstan","Kazakh",["Kazakh","Russian"],"Astana","the Baiterek Tower",71.4,51.1,"Alikhan","go up the tower"],
-["Kyrgyzstan","Kyrgyz",["Kyrgyz","Russian"],"Bishkek","Ala-Too Square",74.6,42.9,"Aibek","walk in the square"]
-].map(a=>({country:a[0],nat:a[1],langs:a[2],capital:a[3],place:a[4],lon:a[5],lat:a[6],name:a[7],act:a[8]}));
+["South Korea","South Korean",["Korean","English"],"Seoul","ICN","Ji-woo","Gyeongbokgung Palace","walk around an old palace","15 August",127,37.5],
+["Poland","Polish",["Polish","English"],"Warsaw","WAW","Zofia","the Royal Castle","visit the Royal Castle","11 November",21,52.2],
+["Chile","Chilean",["Spanish","English"],"Santiago","SCL","Mateo","Plaza de Armas","take photos in the square","18 September",-70.7,-33.4],
+["Peru","Peruvian",["Spanish","English"],"Lima","LIM","Lucia","the Plaza Mayor","see historic buildings","28 July",-77,-12],
+["Thailand","Thai",["Thai","English"],"Bangkok","BKK","Niran","the Grand Palace","see the Grand Palace","5 December",100.5,13.8],
+["Norway","Norwegian",["Norwegian","English"],"Oslo","OSL","Ingrid","the Oslo fjord","take a boat trip","17 May",10.7,59.9],
+["Hungary","Hungarian",["Hungarian","English"],"Budapest","BUD","Bence","Buda Castle","visit a castle","20 August",19,47.5],
+["Bulgaria","Bulgarian",["Bulgarian","English"],"Sofia","SOF","Elena","Alexander Nevsky Cathedral","see a famous cathedral","3 March",23.3,42.7],
+["Azerbaijan","Azerbaijani",["Azerbaijani","Russian"],"Baku","GYD","Aysel","the Maiden Tower","climb an ancient tower","28 May",49.9,40.4],
+["Uzbekistan","Uzbek",["Uzbek","Russian"],"Tashkent","TAS","Dilnoza","the Amir Timur Museum","visit a history museum","1 September",69.2,41.3],
+["Turkmenistan","Turkmen",["Turkmen","Russian"],"Ashgabat","ASB","Merdan","the Independence Monument","see the monument","27 September",58.4,37.9],
+["Northern Cyprus","Turkish Cypriot",["Turkish","English"],"Lefkoşa","ECN","Deniz","Büyük Han","have coffee in an old inn","15 November",33.4,35.2],
+["Kazakhstan","Kazakh",["Kazakh","Russian"],"Astana","NQZ","Alikhan","the Baiterek Tower","go up a tall tower","16 December",71.4,51.1],
+["Kyrgyzstan","Kyrgyz",["Kyrgyz","Russian"],"Bishkek","BSZ","Aibek","Ala-Too Square","walk in the main square","31 August",74.6,42.9]
+].map(a=>({country:a[0],nat:a[1],langs:a[2],capital:a[3],code:a[4],name:a[5],place:a[6],act:a[7],day:a[8],lon:a[9],lat:a[10]}));
 
-const KEY="pq1";let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=S||{seat:0,level:"",stamps:[],self:{},peer:""};
+const KEY="pq2";let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||{seat:0,level:"",done:{},note:null,pick:""};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const me=()=>C[(S.seat-1)%C.length];
-function start(){app.innerHTML=`<div class="card"><h2>Check-in</h2>Seat number (1-40)<input id="seat" inputmode="numeric">
-<p>Choose your class:</p><div class="row"><button data-l="eco">Economy<br><small>easy</small></button><button data-l="bus">Business<br><small>challenge</small></button></div>
-<div class="err" id="e"></div><button class="go" id="ok">Get my passport</button></div>`;
+const me=()=>C[(S.seat-1)%C.length],eco=()=>S.level==="eco";
+const paint=h=>{app.innerHTML=h;scrollTo(0,0)};
+const tk=(a,b,body)=>`<div class="tk"><div class="bar"><span>${a}</span><span>${b}</span></div><div class="in">${body}</div></div>`;
+const say=(full,key)=>`<div class="say">${eco()?full:key}</div>`;
+const STEPS=[["checkin","CHECK-IN","#1d2a44","-4deg"],["control","PASSPORT CONTROL","#b3372f","3deg"],["lounge","DEPARTURE LOUNGE","#1f7a52","-2deg"],["info","INFO DESK","#6a3fa0","4deg"]];
+function start(){paint(tk("WELCOME","CLASS GAME",`<h2>Your journey starts here</h2><p>You are an exchange student. You are flying to İstanbul.</p><label>Your seat number (1-40)<input id="seat" inputmode="numeric"></label>
+<div class="row"><button data-l="eco">Economy<br><small>full sentences</small></button><button data-l="bus">Business<br><small>key words</small></button></div><div class="err" id="e"></div><button class="go" id="ok">Get my passport</button>`));
 let l="";app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{l=b.dataset.l;app.querySelectorAll("[data-l]").forEach(x=>x.classList.toggle("on",x===b))});
-$("#ok").onclick=()=>{const n=Number($("#seat").value);if(!Number.isInteger(n)||n<1||n>40)return $("#e").textContent="Write a seat number from 1 to 40.";if(!l)return $("#e").textContent="Choose Economy or Business.";S.seat=n;S.level=l;save();home()}}
-function home(){const m=me(),bus=S.level==="bus",n=S.stamps.length;
-app.innerHTML=`<div class="card"><h2>You are ${m.name}</h2><dl><dt>Country</dt><dd>${m.country}</dd><dt>Nationality</dt><dd>${m.nat}</dd><dt>Languages</dt><dd>${m.langs.join(", ")}</dd>
-<dt>Capital</dt><dd>${m.capital}</dd>${bus?`<dt>Place</dt><dd>${m.place}</dd><dt>Tourists can</dt><dd>${m.act}</dd>`:""}</dl>
-<p><small>Do not show your screen. Speak!</small></p></div>
-<div class="card"><h2>Mission: collect 6 stamps (${n}/6)</h2><div class="stamps">${[0,1,2,3,4,5].map(i=>{const s=S.stamps[i];return s?`<div class="st done">${esc(s.country)}<br>✓</div>`:`<div class="st">${i+1}</div>`}).join("")}</div>
-<p>${n<6?'<button class="go" id="add">Meet a new friend</button>':"<b>Mission complete! You are ready to fly.</b>"}</p></div>
-${n?`<div class="card"><h2>Arrivals: introduce a friend</h2>${S.stamps.map((s,i)=>`<button data-i="${i}">${esc(s.name)}</button> `).join("")}<p id="intro"></p></div>
-<div class="card"><h2>Self check</h2>${["I asked questions in English.","I talked about my country.","I listened with respect."].map((q,i)=>`<p>${q}</p><div class="row">${["Yes","A little","Not yet"].map(v=>`<button data-q="${i}" data-v="${v}" class="${S.self[i]===v?"on":""}">${v}</button>`).join("")}</div>`).join("")}
-<p>My friend was a good partner because…</p><input id="peer" value="${esc(S.peer)}" maxlength="80"></div>`:""}
-<p><button id="reset">New game</button></p>`;
-if($("#add"))$("#add").onclick=meet;
-app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const s=S.stamps[b.dataset.i];$("#intro").innerHTML=`Say: “This is <b>${esc(s.name)}</b>. … is from <b>___</b>. … can speak <b>___</b>.”<br><small>Your notes: ${esc(s.country)}, ${esc(s.lang)}, ${esc(s.note)}</small>`});
-app.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{S.self[b.dataset.q]=b.dataset.v;save();const y=scrollY;home();scrollTo(0,y)});
-if($("#peer"))$("#peer").oninput=e=>{S.peer=e.target.value;save()};
-$("#reset").onclick=e=>{if(e.target.dataset.sure){S={seat:0,level:"",stamps:[],self:{},peer:""};save();start()}else{e.target.dataset.sure=1;e.target.textContent="Tap again to delete everything"}}}
-function meet(){const bus=S.level==="bus";
-app.innerHTML=`<div class="card"><h2>Friend ${S.stamps.length+1}</h2><small>Ask. Write ONE word for each answer.</small>
-<input id="name" placeholder="Name?" maxlength="20"><input id="country" placeholder="Where…from?" maxlength="20"><input id="lang" placeholder="Languages?" maxlength="20"><input id="note" placeholder="${bus?"Tourists can…?":"Capital?"}" maxlength="24">
-<p><b>Give your phone to your friend.</b> Friend: sign here.</p><canvas id="sig" width="600" height="160"></canvas><button id="clr">Clear</button>
-<div class="err" id="e"></div><button class="go" id="stamp">STAMP</button><p><button id="back">Back</button></p></div>`;
-const c=$("#sig"),x=c.getContext("2d");x.lineWidth=4;x.lineCap="round";x.strokeStyle="#14284b";let down=false,len=0,p;
-const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*160/r.height]};
-c.onpointerdown=e=>{down=true;p=at(e);c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>down=false;
-c.onpointermove=e=>{if(!down)return;const q=at(e);x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke();len+=Math.hypot(q[0]-p[0],q[1]-p[1]);p=q};
-$("#clr").onclick=()=>{x.clearRect(0,0,600,160);len=0};$("#back").onclick=home;
-$("#stamp").onclick=()=>{const v=k=>$("#"+k).value.trim();if(!v("name")||!v("country")||!v("lang")||!v("note"))return $("#e").textContent="Fill in all four answers.";
-if(S.stamps.some(s=>s.name.toLowerCase()===v("name").toLowerCase()&&s.country.toLowerCase()===v("country").toLowerCase()))return $("#e").textContent="You already have this friend's stamp.";
-if(len<80)return $("#e").textContent="Your friend must sign.";S.stamps.push({name:v("name"),country:v("country"),lang:v("lang"),note:v("note")});save();home();scrollTo(0,0)}}
+$("#ok").onclick=()=>{const n=Number($("#seat").value);if(!Number.isInteger(n)||n<1||n>40)return $("#e").textContent="Write a number from 1 to 40.";if(!l)return $("#e").textContent="Choose Economy or Business.";S.seat=n;S.level=l;save();home()}}
+const pass=()=>{const m=me(),f=(k,v)=>`<div><div class="lbl">${k}</div><div class="val">${v}</div></div>`;
+return tk("PRACTICE PASSPORT","PQ-"+String(S.seat).padStart(4,"0"),`<div class="route"><div><div class="big">${m.code}</div>${m.capital}</div><div class="fly"><span>✈</span></div><div style="text-align:right"><div class="big">IST</div>İstanbul</div></div>
+<div class="grid">${f("NAME",m.name)}${f("COUNTRY",m.country)}${f("NATIONALITY",m.nat)}${f("LANGUAGES",m.langs.join(", "))}${f("NATIONAL DAY",m.day)}${f("PURPOSE","Study")}${f("STAY",["two weeks","one month","one year"][S.seat%3])}${f("SEAT",S.seat)}</div>
+<p><div class="lbl">AT HOME, VISITORS CAN…</div><b>${m.act}</b> (${m.place})</p><div class="tear"></div><div class="code"></div>`)};
+function home(){const next=STEPS.find(s=>!S.done[s[0]]);
+paint(pass()+tk("STAMPS",Object.keys(S.done).length+"/4",`<div class="stamps">${STEPS.map(s=>S.done[s[0]]?`<div class="st done" style="--c:${s[2]};--r:${s[3]}">${s[1]}<br>✓ ${esc(S.done[s[0]])}</div>`:`<div class="st">${s[1]}</div>`).join("")}</div>
+${next?`<button class="go" id="next">Go to ${next[1]}</button>`:"<h2>Boarding complete!</h2><p>Tell your partner: one thing you learned today.</p>"}<button id="reset">New journey</button>`));
+if(next)$("#next").onclick=({checkin,control,lounge,info})[next[0]];
+$("#reset").onclick=e=>{if(e.target.dataset.sure){S={seat:0,level:"",done:{},note:null,pick:""};save();start()}else{e.target.dataset.sure=1;e.target.textContent="Tap again: delete my journey"}}}
+const fail=t=>$("#e").textContent=t;
+const end=`<div class="err" id="e"></div><button class="ok" id="ok">Stamp</button><button id="back">Back</button>`;
+const stamp=(k,by)=>{S.done[k]=by;save();home()};
+const mine=()=>`<details><summary class="hand">My passport (tap to look)</summary>${pass()}</details>`;
+const head=(from,to,a,b)=>`<div class="route"><div><div class="big">${from}</div>${a}</div><div class="fly"><span>✈</span></div><div style="text-align:right"><div class="big">${to}</div>${b}</div></div>`;
+const q=(full,key)=>eco()?full:key;
+const cell=(label,ask,val)=>`<button class="tile" type="button"><span class="lbl">${label}</span><i>${ask}</i><b>${val}</b></button>`;
+const field=(id,label,ask,ph)=>`<label class="tile"><span class="lbl">${label}</span><i>${ask}</i><input id="${id}" placeholder="${ph}"></label>`;
+const foot=ph=>`<div class="tear" style="margin-top:12px"></div><input id="who" placeholder="${ph}"><div class="err" id="e"></div><button class="ok" id="ok">Stamp</button><button id="back">Back</button>`;
+const ticks=()=>app.querySelectorAll("button.tile").forEach(t=>t.onclick=()=>t.classList.toggle("on"));
+const heard=()=>[...app.querySelectorAll("button.tile")].every(t=>t.classList.contains("on"));
+const who=()=>$("#who").value.trim().slice(0,14);
+const finish=(k,checks,msg)=>{$("#back").onclick=home;$("#ok").onclick=()=>{if(checks&&!checks())return fail(msg);who()?stamp(k,who()):fail("Write the name.")}};
+const ask=(title,then)=>{paint(`<div class="hand">Keep your phone. ${title}<br>Give it when you hear “Passport, please.”</div>`+pass()+`<button class="go" id="give">Give to the officer</button><button id="back">Back</button>`);$("#give").onclick=then;$("#back").onclick=home};
+function checkin(){ask("Your partner works at the check-in desk.",()=>{const m=me();paint(tk("CHECK-IN DESK","COUNTER 12",head(m.code,"IST",m.capital,"İstanbul")+
+`<div class="tiles">${cell("NAME",q("What's your name?","name?"),m.name)+cell("FROM",q("Where are you flying from?","from?"),m.capital)}
+<label class="tile"><span class="lbl">SEAT</span><i>${q("Window seat or aisle seat?","window / aisle?")}</i><select id="w"><option value="">Choose</option><option>Window</option><option>Aisle</option></select></label>
+<div class="tile"><span class="lbl">SAY GOODBYE</span><i>${q("Here is your boarding pass. Have a nice flight!","boarding pass + goodbye")}</i></div></div>
+<p class="note">Tap a box when you hear the same answer.</p>`+foot("Agent's name")));ticks();
+finish("checkin",()=>heard()&&$("#w").value,"Tick both boxes and choose a seat.")})}
+function control(){ask("The pair behind you works at passport control.",()=>{const m=me();paint(tk("PASSPORT CONTROL","OFFICER",head(m.code,"IST",m.capital,"Arrivals")+
+`<div class="tiles">${cell("NATIONALITY",q("What's your nationality?","nationality?"),m.nat)+cell("COUNTRY",q("Where are you from?","from?"),m.country)+cell("LANGUAGES",q("What languages can you speak?","languages?"),m.langs.join(", "))+cell("STAY",q("How long can you stay?","how long?"),["two weeks","one month","one year"][S.seat%3])}</div>
+<p class="note">Tap what you hear. Not the same? “Sorry, can you repeat that?”<br>All done? Say: <b>“Welcome to Türkiye!”</b></p>`+foot("Officer's name")));ticks();
+finish("control",heard,"Check all four boxes first.")})}
+function lounge(){paint(mine()+tk("DEPARTURE LOUNGE","DELAYED 45 MIN",head("GATE","45′","Meet a traveller","Delayed")+
+`<p class="note">Talk to the pair in front of you. Keep your phone.</p><div class="tiles">${field("c","COUNTRY",q("Where are you from?","from?"),"Country")+field("k","CAPITAL",q("What's the capital?","capital?"),"City")+field("v","VISITORS CAN…",q("What can visitors do there?","visitors can…?"),"Activity")+field("d","NATIONAL DAY",q("When is your national day?","national day?"),"Date")}</div>`+foot("Traveller's name")));
+const v=i=>$("#"+i).value.trim();$("#back").onclick=home;$("#ok").onclick=()=>{if(!v("c")||!v("k")||!v("v")||!v("d")||!who())return fail("Fill in every box.");S.note={c:v("c"),k:v("k"),v:v("v"),d:v("d"),n:who()};stamp("lounge",who())}}
+function info(){const t=S.note,f=(l,a,x)=>`<div class="tile"><span class="lbl">${l}</span><i>${a}</i><b>${esc(x)}</b></div>`;paint(mine()+tk("INFORMATION DESK","TRAVEL TIPS",head("INFO","TIPS","Your notes",esc(t.n))+
+`<p class="note">A tourist asks: <b>“Where can I go on holiday?”</b> Answer your diagonal neighbour.</p><div class="tiles">${f("COUNTRY",q("You can visit…","visit"),t.c)+f("CAPITAL",q("The capital is…","capital"),t.k)+f("ACTIVITY",q("You can… there.","can"),t.v)+f("NATIONAL DAY",q("The national day is on…","day"),t.d)}</div>
+<p class="note">Tourist: ask one question with <b>“Can I…?”</b></p>`+foot("Tourist's name")));
+finish("info")}
 S.seat?home():start();
 </script></body></html>
